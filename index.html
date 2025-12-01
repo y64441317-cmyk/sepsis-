@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>感染性休克研究 - 数据采集表（单病例导出）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+    }
+    header {
+      background: #004d80;
+      color: #fff;
+      padding: 16px 24px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    main {
+      max-width: 1100px;
+      margin: 16px auto 32px;
+      padding: 0 12px;
+    }
+    form {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    h2 {
+      font-size: 18px;
+      margin-top: 24px;
+      border-left: 4px solid #004d80;
+      padding-left: 8px;
+    }
+    h3 {
+      font-size: 16px;
+      margin-top: 16px;
+      color: #004d80;
+    }
+    fieldset {
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    legend {
+      padding: 0 6px;
+      font-size: 13px;
+      color: #666;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px 16px;
+    }
+    .form-item {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 8px;
+    }
+    label {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"],
+    input[type="date"],
+    select,
+    textarea {
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 13px;
+      width: 100%;
+    }
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+    .section-note {
+      font-size: 12px;
+      color: #777;
+      margin: 4px 0 0;
+    }
+    .btn-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 4px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #004d80;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #e0e0e0;
+      color: #333;
+    }
+    .btn-small {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+    .btn-danger {
+      background: #d9534f;
+      color: #fff;
+    }
+    .small {
+      font-size: 11px;
+      color: #777;
+    }
+    .hp-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #previewBox {
+      margin-top: 12px;
+      padding: 8px;
+      border-radius: 4px;
+      background: #fafafa;
+      border: 1px dashed #ccc;
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>感染性休克研究 - 前瞻性数据采集表</h1>
+  <p>无创/有创血流动力学对比及早期预警研究 - 单病例录入 & 导出表格</p>
+</header>
+
+<main>
+  <form id="dataForm">
+    <!-- 1. 基本信息 -->
+    <h2>一、基本信息</h2>
+    <fieldset>
+      <legend>患者基本情况</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="patientId">研究编号 / 患者ID（用于命名导出的文件）</label>
+          <input type="text" id="patientId" name="patientId" />
+        </div>
+        <div class="form-item">
+          <label for="admissionDate">RICU入室日期时间</label>
+          <input type="datetime-local" id="admissionDate" name="admissionDate" />
+        </div>
+        <div class="form-item">
+          <label for="age">年龄（岁）</label>
+          <input type="number" id="age" name="age" min="0" />
+        </div>
+        <div class="form-item">
+          <label for="sex">性别</label>
+          <select id="sex" name="sex">
+            <option value="">- 请选择 -</option>
+            <option value="男">男</option>
+            <option value="女">女</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="bmi">BMI（kg/m²，可选）</label>
+          <input type="number" step="0.1" id="bmi" name="bmi" />
+        </div>
+        <div class="form-item">
+          <label for="sofa">SOFA 评分（入RICU）</label>
+          <input type="number" id="sofa" name="sofa" min="0" />
+        </div>
+        <div class="form-item">
+          <label for="apache2">APACHE II 评分</label>
+          <input type="number" id="apache2" name="apache2" min="0" />
+        </div>
+      </div>
+      <div class="form-item">
+        <label for="comorbidities">合并症（高血压、糖尿病、COPD 等）</label>
+        <textarea id="comorbidities" name="comorbidities"></textarea>
+      </div>
+    </fieldset>
+
+    <!-- 2. 入组/休克信息 -->
+    <h2>二、入组与休克相关信息</h2>
+    <fieldset>
+      <legend>Sepsis-3 及筛查评分</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="qsofa">qSOFA 评分</label>
+          <input type="number" id="qsofa" name="qsofa" min="0" />
+        </div>
+        <div class="form-item">
+          <label for="news2">NEWS2 评分</label>
+          <input type="number" id="news2" name="news2" min="0" />
+        </div>
+        <div class="form-item">
+          <label for="sofaDelta">SOFA 较基线增加（分数）</label>
+          <input type="number" id="sofaDelta" name="sofaDelta" />
+        </div>
+        <div class="form-item">
+          <label for="sepsisShockConfirm">Sepsis-3 休克是否确证？</label>
+          <select id="sepsisShockConfirm" name="sepsisShockConfirm">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-item">
+        <label for="infectionSource">感染源（肺部、腹腔、泌尿、血流等）</label>
+        <textarea id="infectionSource" name="infectionSource"></textarea>
+      </div>
+    </fieldset>
+
+    <!-- 3. 基线生命体征与化验 -->
+    <h2>三、基线生命体征与实验室检查（入组时）</h2>
+    <fieldset>
+      <legend>生命体征</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="baselineHR">心率 HR（次/分）</label>
+          <input type="number" id="baselineHR" name="baselineHR" />
+        </div>
+        <div class="form-item">
+          <label for="baselineRR">呼吸频率 RR（次/分）</label>
+          <input type="number" id="baselineRR" name="baselineRR" />
+        </div>
+        <div class="form-item">
+          <label for="baselineSpO2">SpO₂（%）</label>
+          <input type="number" id="baselineSpO2" name="baselineSpO2" />
+        </div>
+        <div class="form-item">
+          <label for="baselineTemp">体温（℃）</label>
+          <input type="number" step="0.1" id="baselineTemp" name="baselineTemp" />
+        </div>
+        <div class="form-item">
+          <label for="baselineUrine">尿量（首24h，mL）</label>
+          <input type="number" id="baselineUrine" name="baselineUrine" />
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>实验室检查（最接近入组时间）</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="lactate">乳酸（mmol/L）</label>
+          <input type="number" step="0.1" id="lactate" name="lactate" />
+        </div>
+        <div class="form-item">
+          <label for="pct">PCT（ng/mL）</label>
+          <input type="number" step="0.01" id="pct" name="pct" />
+        </div>
+        <div class="form-item">
+          <label for="crp">CRP（mg/L）</label>
+          <input type="number" step="0.1" id="crp" name="crp" />
+        </div>
+        <div class="form-item">
+          <label for="wbc">WBC（×10⁹/L）</label>
+          <input type="number" step="0.1" id="wbc" name="wbc" />
+        </div>
+        <div class="form-item">
+          <label for="hbp">HBP（如有，单位自行注明）</label>
+          <input type="text" id="hbp" name="hbp" />
+        </div>
+        <div class="form-item">
+          <label for="creatinine">肌酐（μmol/L）</label>
+          <input type="number" id="creatinine" name="creatinine" />
+        </div>
+        <div class="form-item">
+          <label for="bilirubin">胆红素（μmol/L）</label>
+          <input type="number" id="bilirubin" name="bilirubin" />
+        </div>
+        <div class="form-item">
+          <label for="platelet">血小板（×10⁹/L）</label>
+          <input type="number" id="platelet" name="platelet" />
+        </div>
+        <div class="form-item">
+          <label for="hb">血红蛋白 Hb（g/L）</label>
+          <input type="number" id="hb" name="hb" />
+        </div>
+        <div class="form-item">
+          <label for="ph">pH</label>
+          <input type="number" step="0.01" id="ph" name="ph" />
+        </div>
+        <div class="form-item">
+          <label for="be">BE（mmol/L）</label>
+          <input type="number" step="0.1" id="be" name="be" />
+        </div>
+        <div class="form-item">
+          <label for="pafi">PaO₂/FiO₂ 或 SpO₂/FiO₂</label>
+          <input type="text" id="pafi" name="pafi" />
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 4. 治疗与器官支持 -->
+    <h2>四、治疗与器官支持（入组及首24小时）</h2>
+    <fieldset>
+      <legend>循环与器官支持</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="vasopressorUse">是否使用血管活性药</label>
+          <select id="vasopressorUse" name="vasopressorUse">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="vasopressorType">血管活性药类型</label>
+          <input type="text" id="vasopressorType" name="vasopressorType" placeholder="如：去甲肾上腺素、多巴胺等" />
+        </div>
+        <div class="form-item">
+          <label for="vasopressorDose">去甲肾上腺素等效剂量（μg/kg/min）</label>
+          <input type="number" step="0.01" id="vasopressorDose" name="vasopressorDose" />
+        </div>
+        <div class="form-item">
+          <label for="mechanicalVentilation">是否机械通气</label>
+          <select id="mechanicalVentilation" name="mechanicalVentilation">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="fluid24h">首24小时液体输入量（mL）</label>
+          <input type="number" id="fluid24h" name="fluid24h" />
+        </div>
+        <div class="form-item">
+          <label for="urine24h">首24小时尿量（mL）</label>
+          <input type="number" id="urine24h" name="urine24h" />
+        </div>
+        <div class="form-item">
+          <label for="crrt">是否CRRT</label>
+          <select id="crrt" name="crrt">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="sedation">是否镇静/镇痛</label>
+          <select id="sedation" name="sedation">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 5. 血流动力学监测（动态时间点） -->
+    <h2>五、血流动力学监测（无创 vs 有创）</h2>
+    <p class="section-note">
+      每一行代表某一时间点（T0/T1/T2或触发事件）在 ≤15 分钟内完成的无创与有创同步测量。
+    </p>
+
+    <div class="btn-row">
+      <button type="button" class="btn-secondary btn-small" onclick="addTimepoint()">新增时间点</button>
+    </div>
+
+    <div id="hpContainer"></div>
+
+    <!-- 动态时间点模板 -->
+    <template id="hpTemplate">
+      <fieldset class="hp-fieldset">
+        <legend>
+          <div class="hp-header-row">
+            <span>时间点 <span class="hp-title-index"></span></span>
+            <button type="button" class="btn-small btn-danger" onclick="removeTimepoint(this)">删除该时间点</button>
+          </div>
+        </legend>
+
+        <div class="grid">
+          <div class="form-item">
+            <label>测量时间</label>
+            <input type="datetime-local" data-field="time" />
+          </div>
+          <div class="form-item">
+            <label>时间点标记</label>
+            <select data-field="label">
+              <option value="">- 请选择 -</option>
+              <option value="T0">T0（0–8h）</option>
+              <option value="T1">T1（8–16h）</option>
+              <option value="T2">T2（16–24h）</option>
+              <option value="触发事件">触发事件</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>1）无创监测</h3>
+        <div class="grid">
+          <div class="form-item">
+            <label>袖带 MAP（mmHg）</label>
+            <input type="number" data-field="nibpMap" />
+          </div>
+          <div class="form-item">
+            <label>HR（次/分）</label>
+            <input type="number" data-field="ncHR" />
+          </div>
+          <div class="form-item">
+            <label>SV（mL）</label>
+            <input type="number" data-field="ncSV" />
+          </div>
+          <div class="form-item">
+            <label>CO（L/min）</label>
+            <input type="number" step="0.1" data-field="ncCO" />
+          </div>
+          <div class="form-item">
+            <label>CI（L/min/m²）</label>
+            <input type="number" step="0.1" data-field="ncCI" />
+          </div>
+          <div class="form-item">
+            <label>SVV（%）</label>
+            <input type="number" step="0.1" data-field="ncSVV" />
+          </div>
+          <div class="form-item">
+            <label>PPV（%）</label>
+            <input type="number" step="0.1" data-field="ncPPV" />
+          </div>
+          <div class="form-item">
+            <label>SVR / SVRI（请备注单位）</label>
+            <input type="text" data-field="ncSVR" />
+          </div>
+        </div>
+
+        <h3>2）有创监测（PiCCO等）</h3>
+        <div class="grid">
+          <div class="form-item">
+            <label>动脉 MAP（mmHg）</label>
+            <input type="number" data-field="artMap" />
+          </div>
+          <div class="form-item">
+            <label>HR（次/分）</label>
+            <input type="number" data-field="invHR" />
+          </div>
+          <div class="form-item">
+            <label>SV（mL）</label>
+            <input type="number" data-field="invSV" />
+          </div>
+          <div class="form-item">
+            <label>CO（L/min）</label>
+            <input type="number" step="0.1" data-field="invCO" />
+          </div>
+          <div class="form-item">
+            <label>CI（L/min/m²）</label>
+            <input type="number" step="0.1" data-field="invCI" />
+          </div>
+          <div class="form-item">
+            <label>SVV（%）</label>
+            <input type="number" step="0.1" data-field="invSVV" />
+          </div>
+          <div class="form-item">
+            <label>PPV（%）</label>
+            <input type="number" step="0.1" data-field="invPPV" />
+          </div>
+          <div class="form-item">
+            <label>SVR / SVRI（请备注单位）</label>
+            <input type="text" data-field="invSVR" />
+          </div>
+        </div>
+
+        <div class="form-item">
+          <label>该时间点备注（如液体复苏前/后、升压药调整等）</label>
+          <textarea data-field="note"></textarea>
+        </div>
+      </fieldset>
+    </template>
+
+    <!-- 6. 决策与触发事件 -->
+    <h2>六、阈值事件与关键决策</h2>
+    <fieldset>
+      <legend>阈值事件（任一时点出现即记“是”）</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="eventMAPLow">是否出现 MAP &lt; 65 mmHg</label>
+          <select id="eventMAPLow" name="eventMAPLow">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="eventLacHigh">是否出现乳酸 &gt; 2 mmol/L</label>
+          <select id="eventLacHigh" name="eventLacHigh">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="eventSVVHigh">是否出现 SVV &gt; 13%</label>
+          <select id="eventSVVHigh" name="eventSVVHigh">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>与补液/升压相关的关键决策</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="fluidDecision">是否进行液体复苏</label>
+          <select id="fluidDecision" name="fluidDecision">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="fluidDecisionTime">液体复苏决策时间</label>
+          <input type="datetime-local" id="fluidDecisionTime" name="fluidDecisionTime" />
+        </div>
+        <div class="form-item">
+          <label for="vasoAdjust">是否上调升压药剂量</label>
+          <select id="vasoAdjust" name="vasoAdjust">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="vasoAdjustTime">升压药调整时间</label>
+          <input type="datetime-local" id="vasoAdjustTime" name="vasoAdjustTime" />
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- 7. 结局指标 -->
+    <h2>七、结局指标</h2>
+    <fieldset>
+      <legend>预后结局</legend>
+      <div class="grid">
+        <div class="form-item">
+          <label for="worsen48h">48小时内是否病情恶化</label>
+          <select id="worsen48h" name="worsen48h">
+            <option value="">- 请选择 -</option>
+            <option value="是">是</option>
+            <option value="否">否</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="death28d">28天病死率（本例28天内是否死亡）</label>
+          <select id="death28d" name="death28d">
+            <option value="">- 请选择 -</option>
+            <option value="生存">生存</option>
+            <option value="死亡">死亡</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label for="icuLOS">ICU 住院天数</label>
+          <input type="number" step="0.1" id="icuLOS" name="icuLOS" />
+        </div>
+        <div class="form-item">
+          <label for="mvDays">机械通气天数</label>
+          <input type="number" step="0.1" id="mvDays" name="mvDays" />
+        </div>
+        <div class="form-item">
+          <label for="complications">主要并发症</label>
+          <input type="text" id="complications" name="complications" />
+        </div>
+        <div class="form-item">
+          <label for="cost">住院费用（可选，元）</label>
+          <input type="number" step="0.01" id="cost" name="cost" />
+        </div>
+      </div>
+      <div class="form-item">
+        <label for="outcomeNote">结局补充说明</label>
+        <textarea id="outcomeNote" name="outcomeNote"></textarea>
+      </div>
+    </fieldset>
+
+    <!-- 操作按钮 -->
+    <div class="btn-row">
+      <button type="button" class="btn-primary" onclick="downloadCSV()">下载病例表格（Excel可直接打开）</button>
+      <button type="reset" class="btn-secondary">清空当前病例表单</button>
+    </div>
+
+    <p class="small">
+      提示：下载的是 <strong>.csv</strong> 文件，Excel 可以直接打开；<br/>
+      每一列是一个变量，每一行是一条病例（本页面每次只导出一条病例）。
+    </p>
+
+    <div id="previewBox" class="small">
+      导出前预览区域：点击“下载病例表格”后，这里会显示本条病例的变量名和部分内容，方便你核对。
+    </div>
+  </form>
+</main>
+
+<script>
+  // ======= 动态时间点相关 =======
+  let hpIndex = 0;
+
+  function addTimepoint(presetLabel) {
+    const container = document.getElementById("hpContainer");
+    const tpl = document.getElementById("hpTemplate");
+
+    const clone = tpl.content.cloneNode(true);
+    const fs = clone.querySelector("fieldset");
+    fs.dataset.index = hpIndex;
+
+    // 标题序号
+    const titleSpan = clone.querySelector(".hp-title-index");
+    if (titleSpan) {
+      titleSpan.textContent = hpIndex + 1;
+    }
+
+    // 为每个 data-field 生成唯一 id/name
+    const inputs = clone.querySelectorAll("[data-field]");
+    inputs.forEach((el) => {
+      const field = el.getAttribute("data-field");
+      const id = `hp${hpIndex}_${field}`;
+      el.id = id;
+      el.name = `hp[${hpIndex}].${field}`;
+    });
+
+    // 如有预设 label（T0/T1/T2），则填写
+    if (presetLabel) {
+      const labelSelect = clone.querySelector('[data-field="label"]');
+      if (labelSelect) {
+        labelSelect.value = presetLabel;
+      }
+    }
+
+    container.appendChild(clone);
+    hpIndex++;
+  }
+
+  function removeTimepoint(btn) {
+    const fs = btn.closest("fieldset");
+    if (fs) fs.remove();
+  }
+
+  // 页面加载时自动生成 T0/T1/T2 + 1 个空白时间点
+  document.addEventListener("DOMContentLoaded", () => {
+    addTimepoint("T0");
+    addTimepoint("T1");
+    addTimepoint("T2");
+    addTimepoint(); // 空白
+  });
+
+  // ======= 导出为 CSV（Excel 可直接打开）=======
+  function downloadCSV() {
+    const form = document.getElementById("dataForm");
+    const formData = new FormData(form);
+    const obj = {};
+
+    // 把所有非空字段收集成一个对象：变量名 -> 值
+    for (const [key, value] of formData.entries()) {
+      if (value !== "") {
+        obj[key] = value;
+      }
+    }
+
+    if (Object.keys(obj).length === 0) {
+      alert("表单是空的，请先填写病例信息。");
+      return;
+    }
+
+    // 预览内容：显示前若干个键值对
+    const previewLines = [];
+    previewLines.push("预览：将导出以下变量（仅显示部分）");
+    let count = 0;
+    for (const k of Object.keys(obj)) {
+      previewLines.push(k + " = " + obj[k]);
+      count++;
+      if (count >= 15) {
+        previewLines.push("……（变量很多，只显示前 15 个用于预览）");
+        break;
+      }
+    }
+    document.getElementById("previewBox").textContent = previewLines.join("\n");
+
+    // 构造 CSV：第一行是变量名，第二行是对应的值
+    const keys = Object.keys(obj);
+
+    // 简单的转义：把双引号用两个双引号表示，并用双引号包裹
+    function csvEscape(v) {
+      const s = String(v).replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    const header = keys.join(",");
+    const row = keys.map(k => csvEscape(obj[k])).join(",");
+
+    const csvContent = header + "\r\n" + row;
+
+    // 生成下载文件名：优先用 patientId
+    let patientId = obj["patientId"] || "未命名病例";
+    patientId = patientId.toString().trim();
+    if (!patientId) patientId = "未命名病例";
+    // 避免文件名里有不合适的符号
+    patientId = patientId.replace(/[\/\\\:\*\?\"\<\>\|]/g, "_");
+
+    const fileName = "病例_" + patientId + ".csv";
+
+    // 创建 Blob 并触发浏览器下载
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    alert("已生成并下载病例表格文件：" + fileName + "\n可直接用 Excel 打开。");
+  }
+</script>
+</body>
+</html>
